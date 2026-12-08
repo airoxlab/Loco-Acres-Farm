@@ -556,3 +556,6 @@
 .event-card p { margin: 0; color: var(--ink-soft); }
 .event-card .btn { align-self: flex-start; margin-top: 0.8rem; }
 .events-note { margin-top: 1.2rem; color: var(--ink-soft); }
+
+@media (min-width: 1000px) { .event-cards.three { grid-template-columns: repeat(3, 1fr); } }
+.event-card .btn-solid { color: var(--on-accent); }
