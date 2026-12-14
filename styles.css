@@ -5,6 +5,7 @@
     --hive-deep: #33220E;
     --amber: #C77B21;
     --amber-bright: #E09A32;
+    --amber-ink: #8A4D0B;
     --straw: #EBD9A8;
     --meadow: #55703B;
     --ink: #2B2213;
@@ -29,6 +30,7 @@
       --hive-deep: #F6EDD6;
       --amber: #E09A32;
       --amber-bright: #C77B21;
+      --amber-ink: #E09A32;
       --straw: #4A3B1E;
       --meadow: #9BB77E;
       --ink: #F1E8D2;
@@ -50,6 +52,7 @@
     --hive-deep: #F6EDD6;
     --amber: #E09A32;
     --amber-bright: #C77B21;
+    --amber-ink: #E09A32;
     --straw: #4A3B1E;
     --meadow: #9BB77E;
     --ink: #F1E8D2;
@@ -78,7 +81,8 @@
     font-size: 1.0625rem;
     line-height: 1.65;
   }
-  a { color: var(--amber); }
+  a { color: var(--amber-ink); }
+  .holiday a:not(.btn) { color: var(--amber-bright); }
   a:focus-visible, button:focus-visible, summary:focus-visible {
     outline: 3px solid var(--amber);
     outline-offset: 3px;
@@ -93,7 +97,7 @@
     font-size: 0.78rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--amber);
+    color: var(--amber-ink);
     margin: 0 0 0.75rem;
   }
   h1, h2, h3 { font-family: var(--display); font-weight: 400; color: var(--hive); text-wrap: balance; margin: 0; }
@@ -107,7 +111,7 @@
 
   /* ---------- Ticker ---------- */
   .ticker {
-    background: var(--amber);
+    background: var(--amber-ink);
     color: var(--on-accent);
     font-weight: 800;
     font-size: 0.9rem;
@@ -152,7 +156,7 @@
   footer.site .flogo { display: block; margin: 0 auto 0.9rem; height: 64px; width: auto; padding: 0.45rem 0.8rem; }
   nav.top { display: none; gap: 1rem; }
   nav.top a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
-  nav.top a:hover { color: var(--amber); }
+  nav.top a:hover { color: var(--amber-ink); }
   .call-btn {
     display: inline-block;
     background: var(--hive);
@@ -208,10 +212,10 @@
     border-radius: 999px;
     font-size: 1rem;
   }
-  .btn-solid { background: var(--amber); color: var(--on-accent); }
+  .btn-solid { background: var(--amber-ink); color: var(--on-accent); }
   .btn-solid:hover { background: var(--hive); color: var(--ground); }
   .btn-ghost { border: 2px solid var(--hive); color: var(--hive); }
-  .btn-ghost:hover { border-color: var(--amber); color: var(--amber); }
+  .btn-ghost:hover { border-color: var(--amber-ink); color: var(--amber-ink); }
   .hero-note { margin-top: 1.4rem; font-size: 0.9rem; color: var(--ink-soft); }
   .open-badge {
     display: inline-flex;
@@ -280,7 +284,7 @@
   .bcard li { margin-top: 0.25rem; }
   .seasonal {
     display: inline-block; margin-left: 0.3rem; font-size: 0.72rem; font-weight: 700;
-    letter-spacing: 0.04em; text-transform: uppercase; color: var(--amber);
+    letter-spacing: 0.04em; text-transform: uppercase; color: var(--amber-ink);
     background: var(--straw); border-radius: 999px; padding: 0.08rem 0.5rem;
     vertical-align: 1px; white-space: nowrap;
   }
@@ -422,7 +426,7 @@
   /* ---------- Multi-page additions ---------- */
   .breadcrumb { font-size: 0.86rem; color: var(--ink-soft); padding: 1.1rem 0 0; }
   .breadcrumb a { color: var(--ink-soft); text-decoration: none; }
-  .breadcrumb a:hover { color: var(--amber); text-decoration: underline; }
+  .breadcrumb a:hover { color: var(--amber-ink); text-decoration: underline; }
   .breadcrumb span { margin: 0 0.4rem; opacity: 0.6; }
 
   .page-hero { padding: 2.2rem 0 1rem; }
@@ -436,7 +440,7 @@
     border: 1px solid var(--line); background: var(--card);
     border-radius: 999px; padding: 0.3rem 0.9rem; color: var(--ink-soft);
   }
-  .fact.hi { background: var(--amber); color: var(--on-accent); border-color: var(--amber); }
+  .fact.hi { background: var(--amber-ink); color: var(--on-accent); border-color: var(--amber-ink); }
 
   .faq { border-top: 1px solid var(--line); margin-top: 2rem; }
   .faq details { border-bottom: 1px solid var(--line); padding: 1.05rem 0; }
@@ -461,9 +465,9 @@
   .xcard:hover { border-color: var(--amber); }
   .xcard h3 { font-size: 1.08rem; }
   .xcard p { margin-top: 0.35rem; color: var(--ink-soft); font-size: 0.93rem; }
-  .xcard .go { display: inline-block; margin-top: 0.6rem; color: var(--amber); font-weight: 700; font-size: 0.9rem; }
+  .xcard .go { display: inline-block; margin-top: 0.6rem; color: var(--amber-ink); font-weight: 700; font-size: 0.9rem; }
 
-  nav.top a.here { color: var(--amber); font-weight: 800; }
+  nav.top a.here { color: var(--amber-ink); font-weight: 800; }
 
   /* ---------- Holiday order form ---------- */
   .order-section { background: var(--ground-deep); }
@@ -481,7 +485,7 @@
   .of-bird label:first-child { grid-column: 1 / -1; }
   @media (min-width: 40rem) { .of-bird { grid-template-columns: 1.4fr 0.7fr 1fr auto; } .of-bird label:first-child { grid-column: auto; } }
   .of-remove { background: none; border: 1px solid var(--line); color: var(--ink-soft); border-radius: 0.5rem; width: 2.4rem; height: 2.6rem; font-size: 1.3rem; cursor: pointer; }
-  .of-add { margin-top: 0.8rem; background: none; border: 1.5px dashed var(--amber); color: var(--amber); border-radius: 0.7rem; padding: 0.55rem 1rem; font: inherit; font-weight: 700; cursor: pointer; }
+  .of-add { margin-top: 0.8rem; background: none; border: 1.5px dashed var(--amber-ink); color: var(--amber-ink); border-radius: 0.7rem; padding: 0.55rem 1rem; font: inherit; font-weight: 700; cursor: pointer; }
   .order-form label, .of-closed label { display: grid; gap: 0.3rem; font-weight: 600; font-size: 0.92rem; color: var(--hive); }
   .order-form input:not([type=radio]):not([type=checkbox]), .order-form select, .order-form textarea, .of-closed input {
     font: inherit; font-weight: 400; color: var(--ink); background: var(--ground); border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.65rem 0.75rem; width: 100%; min-width: 0; }
@@ -511,7 +515,7 @@
   .shop-item:last-child { border-bottom: 0; }
   .shop-item b { display: block; color: var(--hive); font-size: 1rem; }
   .shop-item small { color: var(--ink-soft); font-size: 0.86rem; }
-  .shop-price { color: var(--amber); font-weight: 800; }
+  .shop-price { color: var(--amber-ink); font-weight: 800; }
   .shop-qty { display: flex; align-items: center; flex: none; border: 1px solid var(--line); border-radius: 0.7rem; background: var(--ground); }
   .shop-qty button { width: 2.6rem; height: 2.6rem; border: 0; background: none; color: var(--hive); font: inherit; font-size: 1.25rem; font-weight: 800; cursor: pointer; }
   .shop-qty button:disabled { color: var(--line); cursor: default; }
@@ -534,7 +538,7 @@
     .mbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
       background: var(--hive-deep); padding: 0.35rem 0.35rem calc(0.35rem + env(safe-area-inset-bottom)); gap: 0.3rem; box-shadow: 0 -4px 16px rgba(0,0,0,.18); }
     .mbar a { display: grid; justify-items: center; padding: 0.45rem 0.2rem; border-radius: 0.6rem; color: var(--on-dark); text-decoration: none; line-height: 1.15; }
-    .mbar a:first-child { background: var(--amber); color: var(--on-accent); }
+    .mbar a:first-child { background: var(--amber-ink); color: var(--on-accent); }
     .mbar b { font-size: 0.95rem; }
     .mbar span { font-size: 0.72rem; opacity: 0.85; }
     body { padding-bottom: 4.4rem; }
