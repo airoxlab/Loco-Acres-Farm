@@ -310,7 +310,7 @@
   }
 
   /* ---------- Holiday band ---------- */
-  .holiday { background: var(--hive-deep); }
+  .holiday { background: var(--hive-deep); --on-dark: #F6EDD6; }
   .holiday .eyebrow { color: var(--amber-bright); }
   .holiday h2, .holiday h3 { color: var(--on-dark); }
   .holiday p { color: var(--on-dark); }
@@ -341,7 +341,7 @@
   }
   .holiday .tl span { color: var(--on-dark); opacity: 0.88; font-size: 0.97rem; }
   .holiday .btn-solid { background: var(--amber-bright); color: #33220E; }
-  .holiday .btn-solid:hover { background: var(--on-dark); color: var(--hive-deep); }
+  .holiday .btn-solid:hover { background: var(--on-dark); color: #33220E; }
   .holiday .btn-ghost { border-color: var(--on-dark); color: var(--on-dark); }
   .holiday .btn-ghost:hover { border-color: var(--amber-bright); color: var(--amber-bright); }
   :root[data-theme="dark"] .holiday { background: var(--ground-deep); }
