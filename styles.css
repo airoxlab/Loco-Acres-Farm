@@ -17,7 +17,7 @@
     --on-accent: #FFFCF3;
     --ok: #55703B;
     --pre: #C77B21;
-    --soon: #8A6FA8;
+    --soon: #735892;
     --display: "Young Serif", "Georgia", serif;
     --body: "Nunito Sans", "Segoe UI", Arial, sans-serif;
     color-scheme: light dark;
@@ -278,7 +278,7 @@
     color: var(--on-accent);
   }
   .status.ok { background: var(--ok); }
-  .status.pre { background: var(--pre); }
+  .status.pre { background: var(--amber-ink); }
   .status.soon { background: var(--soon); }
   .bcard ul { margin: 0.5rem 0 0; padding-left: 1.1rem; color: var(--ink-soft); font-size: 0.95rem; }
   .bcard li { margin-top: 0.25rem; }
@@ -322,7 +322,7 @@
     background: var(--card); border: 1px solid var(--line);
     border-radius: 0.8rem; padding: 0.8rem 1.1rem;
   }
-  .tl b { font-family: var(--display); font-weight: 400; color: var(--amber); flex: none; min-width: 4.5rem; }
+  .tl b { font-family: var(--display); font-weight: 400; color: var(--amber-ink); flex: none; min-width: 4.5rem; }
   .tl span { color: var(--ink-soft); font-size: 0.97rem; }
   .holiday .timeline { margin-top: 1.6rem; display: grid; gap: 0.8rem; }
   .holiday .tl {
