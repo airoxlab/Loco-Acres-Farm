@@ -22,6 +22,8 @@
     --body: "Nunito Sans", "Segoe UI", Arial, sans-serif;
     color-scheme: light dark;
   }
+  /* Buttons set their own display, which would otherwise win over the hidden attribute. */
+  [hidden] { display: none !important; }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --ground: #1C1610;

@@ -72,6 +72,11 @@ const HOLIDAYS = {
   Thanksgiving: 'Pickup starts Monday, November 23',
   Christmas: 'Pickup on Monday, December 21',
 };
+// ---- Update these each year, together with the dates on the two holiday pages ----
+// Last day to order, and last day a spare turkey could still be picked up (Ohio time).
+const ORDERS_CLOSE = { Thanksgiving: '2026-11-20', Christmas: '2026-12-18' };
+const SPARES_CLOSE = { Thanksgiving: '2026-11-25', Christmas: '2026-12-21' };
+const todayInOhio = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
 
 /* ---------- helpers ---------- */
 
@@ -219,12 +224,23 @@ async function squareCheckout(d) {
     if (p.jar) lines.push({ name: p.jarName || 'Glass jar deposit', quantity: String(i.qty), base_price_money: cents(p.jar) });
   }
   if (!lines.length) return null;
+  return squareLink(d, lines, 'Shop order');
+}
+
+// A Square checkout for the bird deposits, carrying the customer's name so Joe can tell whose it is.
+async function depositCheckout(d) {
+  if (!SQUARE_TOKEN) return null;
+  const count = d.birds.reduce((n, b) => n + b.qty, 0);
+  return squareLink(d, [{ name: 'Holiday Bird Deposit', quantity: String(count), base_price_money: { amount: DEPOSIT * 100, currency: 'USD' } }], `${d.holiday} bird deposit`);
+}
+
+async function squareLink(d, lines, label) {
   const digits = d.phone.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
   const body = {
     idempotency_key: require('crypto').randomUUID(),
     order: { location_id: SQUARE_LOCATION, line_items: lines },
     checkout_options: { allow_tipping: false, ask_for_shipping_address: false },
-    payment_note: `Shop order: ${d.name}, ${d.phone}`.slice(0, 500),
+    payment_note: `${label}: ${d.name}, ${d.phone}`.slice(0, 500),
     pre_populated_data: {
       ...(d.email ? { buyer_email: d.email } : {}),
       ...(digits.length === 10 ? { buyer_phone_number: '+1' + digits } : {}),
@@ -299,20 +315,42 @@ async function sendMail(payload) {
   return body;
 }
 
-// Copy an order into Farm Books. Best effort: the emails already went out, so never fail the order over it.
+// Copy an order into Farm Books, in the background: the emails already went out, so the customer never
+// waits for it. Tries again when Farm Books is down or restarting (it ignores repeats of the same order),
+// and emails us if the order never got there.
+const FARMBOOKS_WAITS = (process.env.FARMBOOKS_RETRY_MS || '0,3000,15000,60000').split(',').map(Number);
 async function sendToFarmBooks(data, url = FARMBOOKS_URL) {
   if (!FARMBOOKS_SECRET) return;
-  try {
-    const r = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-webhook-secret': FARMBOOKS_SECRET },
-      body: JSON.stringify(data),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!r.ok) console.error('Farm Books', r.status, await r.text().catch(() => ''));
-  } catch (e) {
-    console.error('Farm Books unreachable:', e.message);
+  let why = '';
+  for (const wait of FARMBOOKS_WAITS) {
+    if (wait) await new Promise(r => setTimeout(r, wait));
+    try {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-webhook-secret': FARMBOOKS_SECRET },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (r.ok) return;
+      why = `${r.status} ${(await r.text().catch(() => '')).slice(0, 300)}`;
+      if (r.status < 500 && r.status !== 429) break; // it said no: asking again won't help
+    } catch (e) {
+      why = e.message;
+    }
+    console.error('Farm Books:', why);
   }
+  console.error('Farm Books gave up:', why);
+  await sendMail({
+    from: FROM_EMAIL, to: BACKUP_EMAIL,
+    subject: `Not in Farm Books: website order from ${data.name}`,
+    html: SHELL('Not in Farm Books', data.name, `${HEADER('Not in Farm Books')}
+<tr><td style="padding:26px 28px 26px">
+<p style="margin:0 0 12px;font-size:15px;color:#33220E">This order was emailed as usual but could not be copied into Farm Books. Please add it there by hand.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+${row('Name', data.name)}${row('Phone', data.phone)}${row('Reason', why)}
+${row('Order', JSON.stringify(data.items || data.birds || data).slice(0, 1500))}
+</table></td></tr>`),
+  }).catch(e => console.error('Farm Books alert failed:', e.message));
 }
 
 /* ---------- static site ---------- */
@@ -472,7 +510,7 @@ const server = http.createServer((req, res) => {
         return send(res, 502, { error: 'Could not send right now.' }, allowed);
       }
       // Copy it into Farm Books so it shows up with Joe's orders (the card payment then lands on it).
-      await sendToFarmBooks({
+      void sendToFarmBooks({
         items: shop.items.map(i => ({
           name: SHOP[i.id].name,
           qty: i.qty,
@@ -496,6 +534,7 @@ const server = http.createServer((req, res) => {
         size: clean(d.size, 20).replace(/[^\d.\-– ]/g, ''), name: data.name, phone: data.phone, email: data.email, notes: data.notes,
       };
       if (!HOLIDAYS[sp.holiday]) return send(res, 400, { error: 'Please pick Thanksgiving or Christmas.' }, allowed);
+      if (todayInOhio() > SPARES_CLOSE[sp.holiday]) return send(res, 410, { error: `The ${sp.holiday} spares list is closed. Leave your number on our holiday page and we'll text you when next year's orders open.` }, allowed);
       if (!sp.name || sp.phone.replace(/\D/g, '').length < 10) return send(res, 400, { error: 'Please add your name and phone number.' }, allowed);
       if (sp.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(sp.email)) return send(res, 400, { error: 'That email address does not look right.' }, allowed);
       try {
@@ -507,7 +546,7 @@ const server = http.createServer((req, res) => {
         console.error('spares send failed:', e.message);
         return send(res, 502, { error: 'Could not send right now.' }, allowed);
       }
-      await sendToFarmBooks({ ...sp, bird: 'turkey' }, FARMBOOKS_URL.replace(/website-order$/, 'spares-list'));
+      void sendToFarmBooks({ ...sp, bird: 'turkey' }, FARMBOOKS_URL.replace(/website-order$/, 'spares-list'));
       return send(res, 200, { ok: true }, allowed);
     }
 
@@ -524,6 +563,7 @@ const server = http.createServer((req, res) => {
       if (!data.name) missing.push('name');
       if (!data.phone) missing.push('phone');
       if (missing.length) return send(res, 400, { error: 'Missing: ' + missing.join(', ') }, allowed);
+      if (todayInOhio() > ORDERS_CLOSE[data.holiday]) return send(res, 410, { error: `${data.holiday} orders are closed for this year. Questions? Call 419-917-1706.` }, allowed);
       const gone = data.birds.find(b => SOLD_OUT.includes(b.bird));
       if (gone) return send(res, 410, { error: `Sorry, we're sold out of ${gone.bird.toLowerCase()}s for this year. Join the spares list on our website, or call 419-917-1706.` }, allowed);
       if (data.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) {
@@ -531,6 +571,7 @@ const server = http.createServer((req, res) => {
       }
 
       const count = data.birds.reduce((n, b) => n + b.qty, 0);
+      const checkout = await depositCheckout(data);
       await sendMail({
         from: FROM_EMAIL,
         to: HOST_EMAIL,
@@ -540,7 +581,7 @@ const server = http.createServer((req, res) => {
         html: hostEmail(data),
       });
 
-      await sendToFarmBooks(data);
+      void sendToFarmBooks(data);
 
       // Customer confirmation is a courtesy: never fail the order over it.
       if (data.email) {
@@ -557,7 +598,7 @@ const server = http.createServer((req, res) => {
         }
       }
 
-      return send(res, 200, { ok: true, deposit: count * DEPOSIT, birds: count }, allowed);
+      return send(res, 200, { ok: true, deposit: count * DEPOSIT, birds: count, checkout }, allowed);
     } catch (e) {
       console.error('order send failed:', e.message);
       return send(res, 502, { error: 'Could not send right now.' }, allowed);
@@ -568,4 +609,5 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, () => {
   console.log(`Loco Acres holiday order API on :${PORT}`);
   if (!RESEND_API_KEY) console.warn('WARNING: RESEND_API_KEY not set — sends will fail.');
+  if (!FARMBOOKS_SECRET) console.warn('WARNING: FARMBOOKS_WEBHOOK_SECRET not set — orders will not reach Farm Books.');
 });
